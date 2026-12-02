@@ -26,7 +26,6 @@ RUN echo "skip_missing_names_on_install=False" >> /etc/dnf/dnf.conf
 # them into one single image in this Dockerfile.
 
 # Micromamba is taken from the official image, pinned by digest for integrity
-# Dependabot keeps this version and digest up to date (`docker` ecosystem covers this directory)
 # The binary is bind-mounted into the install RUN below, so it is not added to any image layer
 FROM docker.io/mambaorg/micromamba:2.10.0@sha256:e1476182cd40eb1f7c0cfae4adec9bfd78f3d7f05c61368306abfdc8939c1198 AS micromamba
 

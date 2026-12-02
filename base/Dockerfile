@@ -69,15 +69,6 @@ ENV PATH="${CONDA_DIR}/bin:${PATH}" \
 COPY fix-permissions /usr/local/bin/fix-permissions
 RUN chmod a+rx /usr/local/bin/fix-permissions
 
-# Enable prompt color in the skeleton .bashrc before creating the default NB_USER
-# Such setting has no effect in alma9, since /etc/skel/.bashrc does not have any
-# logic to enable prompt color
-# hadolint ignore=SC2016
-RUN sed -i 's/^#force_color_prompt=yes/force_color_prompt=yes/' /etc/skel/.bashrc && \
-    # More information in: https://github.com/jupyter/docker-stacks/pull/2047
-    # and docs: https://docs.conda.io/projects/conda/en/latest/dev-guide/deep-dives/activation.html
-    echo 'eval "$(conda shell.bash hook)"' >> /etc/skel/.bashrc
-
 # Create "${NB_USER}" user (`jovyan` by default) with UID="${NB_UID}" (`1000` by default) and in the 'users' group
 # and make sure these dirs are writable by the `users` group.
 RUN echo "auth requisite pam_deny.so" >> /etc/pam.d/su && \

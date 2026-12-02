@@ -1,4 +1,4 @@
-ARG VERSION_PARENT=v0.0.96
+ARG VERSION_PARENT=v0.0.97
 
 FROM gitlab-registry.cern.ch/swan/docker-images/jupyter/swan-cern:${VERSION_PARENT}
 

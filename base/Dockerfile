@@ -171,12 +171,7 @@ RUN mamba install --yes \
     'tornado==6.5.8' \
     'jupyterhub-singleuser==5.4.3' \
     'jupyterlab==4.5.6' \
-    'nbclassic==1.3.3' \
-    # Sometimes, when the new version of `jupyterlab` is released, latest `notebook` might not support it for some time
-    # Old versions of `notebook` (<v7) didn't have a restriction on the `jupyterlab` version, and old `notebook` is getting installed
-    # That's why we have to pin the minimum notebook version
-    # More info: https://github.com/jupyter/docker-stacks/pull/2167
-    'notebook>=7.2.2' && \
+    'nbclassic==1.3.3' && \
     jupyter server --generate-config && \
     mamba clean --all -f -y && \
     jupyter lab clean && \

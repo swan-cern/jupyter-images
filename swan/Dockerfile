@@ -65,9 +65,6 @@ RUN dnf install -y \
     dnf clean all && \
     rm -rf /var/cache/dnf
 
-# Switch back to jovyan to avoid accidental container runs as root
-USER ${NB_UID}
-
 # Pip is used to install this package because conda forge
 # does not contain the latest version (v0.6.3)
 RUN pip install --no-deps --no-cache-dir \
@@ -104,6 +101,9 @@ RUN pip install --no-deps --no-cache-dir \
 RUN pip install --no-cache-dir \ 
     # Required dependency for swanoauthrenew
     PyJWT
+
+# Switch back to jovyan to avoid accidental container runs as root
+USER ${NB_UID}
 
 # Add Python 3 kernel configuration
 RUN mkdir -p /home/${NB_USER}/.local/share/jupyter/kernels/python3

@@ -14,6 +14,9 @@ RUN echo "Building swan-cern image with tag ${VERSION_DOCKER_IMAGE} from parent 
 # Add scripts to be run before the jupyter server starts
 COPY scripts/before-notebook.d/* /usr/local/bin/before-notebook.d/
 
+# Switch to superuser to install packages
+USER root
+
 # dask-labextension needs to be installed first so its lab extension
 # gets disabled automatically when installing swandask
 RUN pip install --no-deps --no-cache-dir dask-labextension==7.0.0
@@ -52,8 +55,6 @@ COPY scripts/others/* /srv/singleuser/
 # Add dask configuration file
 # Dask config: lab extension must use SwanHTCondorCluster
 ADD config/dask-labextension.yaml /etc/dask/labextension.yaml
-
-USER root
 
 # Install Spark extensions for classic UI
 RUN jupyter nbclassic-extension install --py --system sparkconnector && \
@@ -103,10 +104,6 @@ RUN chmod +x /usr/local/bin/before-notebook.d/*
 RUN export XDG_BIN_HOME=/usr/local/bin && \
     curl -LsSf https://astral.sh/uv/install.sh | sh -s -- --no-modify-path && \
     chmod u+x $XDG_BIN_HOME/uv
-
-# Remove user write permission for /opt/conda/bin
-RUN chown -R root:root "${CONDA_DIR}/bin" && \
-    chmod -R 755 "${CONDA_DIR}/bin"
 
 # Switch back to jovyan to avoid accidental container runs as root
 USER ${NB_UID}

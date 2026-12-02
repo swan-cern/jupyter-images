@@ -99,7 +99,7 @@ RUN pip install --no-deps --no-cache-dir \
     swankernelenv==1.0.1 \
     swanoauthrenew==1.0.4  \
     swanshare==2.0.4 \
-    swancustomenvironments==0.0.38
+    swancustomenvironments==0.0.39
 
 RUN pip install --no-cache-dir \ 
     # Required dependency for swanoauthrenew

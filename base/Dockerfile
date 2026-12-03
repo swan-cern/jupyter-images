@@ -43,7 +43,6 @@ RUN dnf update -y && \
     # EPEL package needs to install first, so that we can install tini
     # and HEP_OSlibs afterwards
     dnf install -y epel-release && \
-    # - bzip2 is necessary to extract the micromamba executable.
     dnf install -y \
         sudo \
         # - tini is installed as a helpful container entrypoint that reaps zombie

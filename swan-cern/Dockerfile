@@ -60,7 +60,7 @@ RUN jupyter nbclassic-extension install --py --system sparkconnector && \
     jupyter nbclassic-extension install --py --system sparkmonitor
 
 # Install code-server
-RUN curl -fsSL https://code-server.dev/install.sh | sh -s -- --version=4.107.1 --method=standalone --prefix=/usr/local && \
+RUN curl -fsSL https://code-server.dev/install.sh | sh -s -- --version=4.146.0 --method=standalone --prefix=/usr/local && \
     # The install script do not automatically delete downloaded tarballs after installing
     rm -rf "$HOME/.cache/code-server"
 

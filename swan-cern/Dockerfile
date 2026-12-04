@@ -14,6 +14,9 @@ RUN echo "Building swan-cern image with tag ${VERSION_DOCKER_IMAGE} from parent 
 # Add scripts to be run before the jupyter server starts
 COPY scripts/before-notebook.d/* /usr/local/bin/before-notebook.d/
 
+# Switch to superuser to install packages
+USER root
+
 # dask-labextension needs to be installed first so its lab extension
 # gets disabled automatically when installing swandask
 RUN pip install --no-deps --no-cache-dir dask-labextension==7.0.0
@@ -52,8 +55,6 @@ COPY scripts/others/* /srv/singleuser/
 # Add dask configuration file
 # Dask config: lab extension must use SwanHTCondorCluster
 ADD config/dask-labextension.yaml /etc/dask/labextension.yaml
-
-USER root
 
 # Install Spark extensions for classic UI
 RUN jupyter nbclassic-extension install --py --system sparkconnector && \

@@ -209,9 +209,8 @@ WORKDIR "${HOME}"
 # Switch to superuser to install packages
 USER root
 
-# Remove user write permission for /opt/conda/bin
-RUN chown -R root:root "${CONDA_DIR}/bin" && \
-    chmod -R 755 "${CONDA_DIR}/bin"
+# Remove user write permission for /opt/conda
+RUN chown -R root:root "${CONDA_DIR}"
 
 RUN pip install --no-cache-dir swanheader==2.0.4
 

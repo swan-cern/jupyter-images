@@ -94,7 +94,7 @@ RUN pip install --no-deps --no-cache-dir \
     swancontents==2.1.31 \
     swanhelp==3.0.5 \
     swankernelenv==1.0.1 \
-    swanoauthrenew==1.0.4  \
+    swanoauthrenew==1.0.5  \
     swanshare==2.0.4 \
     swancustomenvironments==0.0.40
 

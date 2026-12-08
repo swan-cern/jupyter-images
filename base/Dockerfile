@@ -212,7 +212,7 @@ USER root
 # Remove user write permission for /opt/conda
 RUN chown -R root:root "${CONDA_DIR}"
 
-RUN pip install --no-cache-dir swanheader==2.0.4
+RUN pip install --no-cache-dir swanheader==2.0.5
 
 # This disables the Jupyter project communication warnings that appear in the UI.
 # Users cannot do anything about it (i.e update Jupyter), so it's better to hide it.

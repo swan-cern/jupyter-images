@@ -206,6 +206,12 @@ WORKDIR "${HOME}"
 # This part of the base image contains SWAN specific customizations
 # and python packages.
 
+# Switch to superuser to install packages
+USER root
+
+# Remove user write permission for /opt/conda
+RUN chown -R root:root "${CONDA_DIR}"
+
 RUN pip install --no-cache-dir swanheader==2.0.4
 
 # This disables the Jupyter project communication warnings that appear in the UI.
@@ -213,7 +219,6 @@ RUN pip install --no-cache-dir swanheader==2.0.4
 RUN jupyter labextension disable "@jupyterlab/apputils-extension:announcements"
 # Disable the built-in interface switcher. We want to keep the JupyterLab UI separate from the classic one
 RUN jupyter labextension disable "@jupyter-notebook/lab-extension:interface-switcher"
-USER root
 
 # This setting disables the creation of the home directory for
 # new users, which is enabled by default. It is needed, so that

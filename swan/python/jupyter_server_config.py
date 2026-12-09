@@ -58,3 +58,5 @@ c.PDFExporter.latex_command = ['env', f'HOME=/home/{user}' , 'xelatex', '-quiet'
 # pod (and so Prometheus cannot access it). Network policies still
 # enforce traffic restrictions.
 c.ServerApp.authenticate_prometheus = False
+
+c.ResourceUseDisplay.mem_warning_threshold = 0.3

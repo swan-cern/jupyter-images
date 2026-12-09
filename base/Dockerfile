@@ -21,7 +21,7 @@ RUN echo "skip_missing_names_on_install=False" >> /etc/dnf/dnf.conf
 
 # This part of the base image is based on the upstream docker-stacks-foundation
 # image, available GitHub: 
-# https://github.com/jupyter/docker-stacks/tree/00a67281613254de8a253a292313eb7187c83982/images/docker-stacks-foundation
+# https://github.com/jupyter/docker-stacks/tree/8b7b5a4a3f6970b64db79e104b16403950cbe106/images/docker-stacks-foundation
 # This image is the base image of the base-notebook one, and we decided to merge
 # them into one single image in this Dockerfile.
 
@@ -41,16 +41,15 @@ RUN dnf update -y && \
     dnf install -y 'dnf-command(config-manager)' && \
     dnf config-manager --set-enabled crb && \
     # EPEL package needs to install first, so that we can install tini
-    # and pandoc afterwards
+    # and HEP_OSlibs afterwards
     dnf install -y epel-release && \
-    # - bzip2 is necessary to extract the micromamba executable.
-    dnf install -y bzip2 \
-    sudo \
-    # - tini is installed as a helpful container entrypoint that reaps zombie
-    #   processes and such of the actual executable we want to start, see
-    #   https://github.com/krallin/tini#why-tini for details.
-    tini \
-    wget
+    dnf install -y \
+        sudo \
+        # - tini is installed as a helpful container entrypoint that reaps zombie
+        #   processes and such of the actual executable we want to start, see
+        #   https://github.com/krallin/tini#why-tini for details.
+        tini \
+        wget
 
 # We do not clean the dnf cache because we do it at the end of this Dockerfile, as we
 # expect this image to be squashed.
@@ -136,12 +135,7 @@ RUN mkdir /usr/local/bin/start-notebook.d && \
 
 # This part of the base image is based on the upstream base-notebook
 # image and files, available GitHub: 
-# https://github.com/jupyter/docker-stacks/tree/0d8b4e498766fb451e3ba08f9ade9da344db5d83/images/base-notebook
-
-# Install all base notebook dependencies
-RUN dnf install -y pandoc && \
-    dnf clean all && \
-    rm -rf /var/cache/dnf
+# https://github.com/jupyter/docker-stacks/tree/8b7b5a4a3f6970b64db79e104b16403950cbe106/images/base-notebook
 
 # Switch back to jovyan to avoid accidental container runs as root
 USER ${NB_UID}

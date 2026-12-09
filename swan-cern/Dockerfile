@@ -61,7 +61,7 @@ RUN jupyter nbclassic-extension install --py --system sparkconnector && \
     jupyter nbclassic-extension install --py --system sparkmonitor
 
 # Install code-server
-RUN curl -fsSL https://code-server.dev/install.sh | sh -s -- --version=4.107.1 --method=standalone --prefix=/usr/local && \
+RUN curl -fsSL https://code-server.dev/install.sh | sh -s -- --version=4.146.0 --method=standalone --prefix=/usr/local && \
     # The install script do not automatically delete downloaded tarballs after installing
     rm -rf "$HOME/.cache/code-server"
 
@@ -86,16 +86,16 @@ RUN ln -s $(pip show swanportallocator | grep -oP 'Location: \K.*')/swanportallo
 
 # Create symlinks for the remaining swan extensions, because
 # they need to be accessible in the user environment
-RUN ln -s $(pip show sparkconnector | grep -oP 'Location: \K.*')/sparkconnector ${SWAN_LIB_DIR}/extensions/ && \
-    ln -s $(pip show sparkmonitor | grep -oP 'Location: \K.*')/sparkmonitor ${SWAN_LIB_DIR}/extensions/ && \
-    ln -s $(pip show swandask | grep -oP 'Location: \K.*')/swandask ${SWAN_LIB_DIR}/extensions/ && \
-    ln -s $(pip show dask-labextension | grep -oP 'Location: \K.*')/dask_labextension ${SWAN_LIB_DIR}/extensions/ && \
+RUN ln -s $(pip show --no-cache-dir sparkconnector | grep -oP 'Location: \K.*')/sparkconnector ${SWAN_LIB_DIR}/extensions/ && \
+    ln -s $(pip show --no-cache-dir sparkmonitor | grep -oP 'Location: \K.*')/sparkmonitor ${SWAN_LIB_DIR}/extensions/ && \
+    ln -s $(pip show --no-cache-dir swandask | grep -oP 'Location: \K.*')/swandask ${SWAN_LIB_DIR}/extensions/ && \
+    ln -s $(pip show --no-cache-dir dask-labextension | grep -oP 'Location: \K.*')/dask_labextension ${SWAN_LIB_DIR}/extensions/ && \
     # dependency of dask-labextension
-    ln -s $(pip show jupyter-server-proxy | grep -oP 'Location: \K.*')/jupyter_server_proxy ${SWAN_LIB_DIR}/extensions/ && \
+    ln -s $(pip show --no-cache-dir jupyter-server-proxy | grep -oP 'Location: \K.*')/jupyter_server_proxy ${SWAN_LIB_DIR}/extensions/ && \
     # dependency of jupyter-server-proxy
-    ln -s $(pip show simpervisor | grep -oP 'Location: \K.*')/simpervisor ${SWAN_LIB_DIR}/extensions/ && \
+    ln -s $(pip show --no-cache-dir simpervisor | grep -oP 'Location: \K.*')/simpervisor ${SWAN_LIB_DIR}/extensions/ && \
     # dependency of rucio-jupyterlab
-    ln -s $(pip show rucio-jupyterlab | grep -oP 'Location: \K.*')/rucio_jupyterlab ${SWAN_LIB_DIR}/extensions/
+    ln -s $(pip show --no-cache-dir rucio-jupyterlab | grep -oP 'Location: \K.*')/rucio_jupyterlab ${SWAN_LIB_DIR}/extensions/
 
 # Grant scripts execution permissions
 RUN chmod +x /usr/local/bin/before-notebook.d/*

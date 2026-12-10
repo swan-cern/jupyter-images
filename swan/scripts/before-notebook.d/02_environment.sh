@@ -147,6 +147,13 @@ fi
 
 _log "Finished setting up CVMFS and user environment"
 
+if [ "$SOFTWARE_SOURCE" == "customenv" ]; then
+  # Kernels in custom envs don't receive the environment variables defined in userconfig.sh
+  # because the kernel.json written there gets replaced with the one from the custom environment.
+  # To ensure we use the writable kerberos ticket in kernels, we need to set it for the entire notebook.
+  export KRB5CCNAME=$KRB5CCNAME_NB_TERM
+fi
+
 # Set the terminal environment
 #in jupyter 6.0.0 login shell (jupyter/notebook#4112) is set by default and /etc/profile.d is respected
 echo "source $LOCAL_HOME/.bash_profile" > /etc/profile.d/swan.sh

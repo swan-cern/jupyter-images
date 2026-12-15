@@ -75,7 +75,7 @@ RUN mamba install --yes \
     'voila==0.5.11' \
     'ipyparallel==9.0.2' \
     'jupyter-server-proxy==4.4.0' \
-    'jupyter-resource-usage==1.2.0' \
+    'jupyter-resource-usage==1.3.0' \
     'jupyterlab-git==0.51.4' \
     # Extensions required by jupyter server
     'webio-jupyter-extension==0.1.0' \

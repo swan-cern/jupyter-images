@@ -60,7 +60,7 @@ RUN dnf install -y \
     # Install HEP_OSlibs
     # This installs system packages for LCGs to work
     dnf --repofrompath=wlcg,'https://linuxsoft.cern.ch/wlcg/el9/$basearch/' install -y --nogpgcheck wlcg-repo && \
-    dnf -y install HEP_OSlibs-9.2.3-1.el9 && \
+    dnf -y install HEP_OSlibs-9.2.7-1.el9 && \
     # Clear the dnf cache as we no longer need to install packages
     dnf clean all && \
     rm -rf /var/cache/dnf

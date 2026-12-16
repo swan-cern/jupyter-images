@@ -42,104 +42,115 @@ run_as_user HOME=$LOCAL_HOME git config --global core.excludesfile "$GLOBAL_GITI
 # Make the user the owner of the local home and subdirectories
 chown -R $NB_USER:$NB_GID $LOCAL_HOME
 
-if [ "$SOFTWARE_SOURCE" == "lcg" ]; then
+# Default LCG when none is configured (i.e. for custom environments)
+export ROOT_LCG_VIEW_PATH=${ROOT_LCG_VIEW_PATH:-"/cvmfs/sft.cern.ch/lcg/views"}
+export ROOT_LCG_VIEW_NAME=${ROOT_LCG_VIEW_NAME:-"LCG_110_swan"}
+export ROOT_LCG_VIEW_PLATFORM=${ROOT_LCG_VIEW_PLATFORM:-"x86_64-el9-gcc13-opt"}
 
-  # Setup the LCG View on CVMFS
-  _log "Setting up environment from CVMFS"
-  export LCG_VIEW=$ROOT_LCG_VIEW_PATH/$ROOT_LCG_VIEW_NAME/$ROOT_LCG_VIEW_PLATFORM
+# Setup the LCG View on CVMFS
+_log "Setting up environment from CVMFS"
+export LCG_VIEW=$ROOT_LCG_VIEW_PATH/$ROOT_LCG_VIEW_NAME/$ROOT_LCG_VIEW_PLATFORM
 
-  # Configure nb and lab extensions from the LCG release
-  ln -s $LCG_VIEW/share/jupyter/nbextensions $JUPYTER_PATH
-  ln -s $LCG_VIEW/share/jupyter/labextensions $JUPYTER_PATH
+# Configure nb and lab extensions from the LCG release
+ln -s $LCG_VIEW/share/jupyter/nbextensions $JUPYTER_PATH
+ln -s $LCG_VIEW/share/jupyter/labextensions $JUPYTER_PATH
 
-  # Create directory for nb configuration
-  NBCONFIG=/etc/jupyter/nbconfig/notebook.d
-  mkdir -p $NBCONFIG
+# uv must be available even when the LCG environment is not active (e.g. in custom environment setup scripts)
+# (uv binaries are statically linked)
+ln -s $LCG_VIEW/bin/{uv,uvx} /usr/local/bin/
 
-  # Enable jupyter-matplotlib extension for classic UI
-  jq -n --argjson jupyter-matplotlib/extension true \
-        '{load_extensions: $ARGS.named}' > $NBCONFIG/jupyter-matplotlib.json
+# Create directory for nb configuration
+NBCONFIG=/etc/jupyter/nbconfig/notebook.d
+mkdir -p $NBCONFIG
 
-  # Enable widgets extension for classic UI
-  jq -n --argjson jupyter-js-widgets/extension true \
-        '{load_extensions: $ARGS.named}' > $NBCONFIG/widgetsnbextension.json
+# Enable jupyter-matplotlib extension for classic UI
+jq -n --argjson jupyter-matplotlib/extension true \
+      '{load_extensions: $ARGS.named}' > $NBCONFIG/jupyter-matplotlib.json
 
-  # Configure kernels and terminal
-  # The environment of the kernels and the terminal will combine the view and the user script (if any)
-  _log "Configuring kernels and terminal"
+# Enable widgets extension for classic UI
+jq -n --argjson jupyter-js-widgets/extension true \
+      '{load_extensions: $ARGS.named}' > $NBCONFIG/widgetsnbextension.json
 
-  # ROOT
-  ROOT_KERNEL_PATH=$LCG_VIEW/etc/notebook/kernels/root
-  if [ -d $ROOT_KERNEL_PATH ];
-  then
-    cp -rL $ROOT_KERNEL_PATH $KERNEL_DIR
-  fi
+# Configure kernels and terminal
+# The environment of the kernels and the terminal will combine the view and the user script (if any)
+_log "Configuring kernels and terminal"
 
-  # R
-  R_KERNEL_PATH=$LCG_VIEW/share/jupyter/kernels/ir
-  if [ -d $R_KERNEL_PATH ];
-  then
-    cp -rL $R_KERNEL_PATH $KERNEL_DIR
-    sed -i "s/IRkernel::main()/options(bitmapType='cairo');IRkernel::main()/g" $KERNEL_DIR/ir/kernel.json # Force cairo for graphics
-  fi
+# ROOT
+ROOT_KERNEL_PATH=$LCG_VIEW/etc/notebook/kernels/root
+if [ -d $ROOT_KERNEL_PATH ];
+then
+  cp -rL $ROOT_KERNEL_PATH $KERNEL_DIR
+fi
 
-  # Octave
-  OCTAVE_KERNEL_PATH=$LCG_VIEW/share/jupyter/kernels/octave
-  if [[ -d $OCTAVE_KERNEL_PATH ]];
-  then
-    cp -rL $OCTAVE_KERNEL_PATH $KERNEL_DIR
-    export OCTAVE_KERNEL_JSON=$KERNEL_DIR/octave/kernel.json
-  fi
+# R
+R_KERNEL_PATH=$LCG_VIEW/share/jupyter/kernels/ir
+if [ -d $R_KERNEL_PATH ];
+then
+  cp -rL $R_KERNEL_PATH $KERNEL_DIR
+  sed -i "s/IRkernel::main()/options(bitmapType='cairo');IRkernel::main()/g" $KERNEL_DIR/ir/kernel.json # Force cairo for graphics
+fi
 
-  # Julia
-  JULIA_KERNEL_PATH=$LCG_VIEW/share/jupyter/kernels/julia-*
-  if [ -d $JULIA_KERNEL_PATH ];
-  then
-    cp -rL $JULIA_KERNEL_PATH $KERNEL_DIR
-  fi
+# Octave
+OCTAVE_KERNEL_PATH=$LCG_VIEW/share/jupyter/kernels/octave
+if [[ -d $OCTAVE_KERNEL_PATH ]];
+then
+  cp -rL $OCTAVE_KERNEL_PATH $KERNEL_DIR
+  export OCTAVE_KERNEL_JSON=$KERNEL_DIR/octave/kernel.json
+fi
 
-  # Make the user the owner of kernel files
-  chown -R $NB_USER:$NB_GID $KERNEL_DIR
+# Julia
+JULIA_KERNEL_PATH=$LCG_VIEW/share/jupyter/kernels/julia-*
+if [ -d $JULIA_KERNEL_PATH ];
+then
+  cp -rL $JULIA_KERNEL_PATH $KERNEL_DIR
+fi
 
-  _log "Running user configuration script for user $NB_USER."
+# Make the user the owner of kernel files
+chown -R $NB_USER:$NB_GID $KERNEL_DIR
 
-  set +e
-  run_as_user bash /srv/singleuser/scripts/userconfig.sh
+_log "Running user configuration script for user $NB_USER."
 
-  # Since the jupyter server is started with --preserve-env (in start.sh)
-  # other variables exported from this point on are also visible in the
-  # notebook/terminal environment unless overwritten by what appears in
-  # the kernel.json or .bash_profile.
+set +e
+run_as_user bash /srv/singleuser/scripts/userconfig.sh
 
-  USERCONFIG_EXIT=$?
+# Since the jupyter server is started with --preserve-env (in start.sh)
+# other variables exported from this point on are also visible in the
+# notebook/terminal environment unless overwritten by what appears in
+# the kernel.json or .bash_profile.
 
-  if [ $USERCONFIG_EXIT -ne 0 ]
-  then
-    _log "Error configuring user environment. Exit code: $USERCONFIG_EXIT"
-    exit $USERCONFIG_EXIT  
-  fi
-  set -e
+USERCONFIG_EXIT=$?
 
-  START_TIME_CONFIGURE_KERNEL_ENV=$( date +%s.%N )
+if [ $USERCONFIG_EXIT -ne 0 ]
+then
+  _log "Error configuring user environment. Exit code: $USERCONFIG_EXIT"
+  exit $USERCONFIG_EXIT  
+fi
+set -e
 
-  # If there, source users' .bashrc after the SWAN environment
-  BASHRC_LOCATION=$HOME/.bashrc
-  printf "if [[ -f $BASHRC_LOCATION ]];
-  then
-    source $BASHRC_LOCATION
-  fi\n" >> $SWAN_ENV_FILE
+START_TIME_CONFIGURE_KERNEL_ENV=$( date +%s.%N )
 
-  if [ $? -ne 0 ]
-  then
-    _log "Error setting the environment for kernels"
-    exit 1
-  else
-    CONFIGURE_KERNEL_ENV_TIME_SEC=$(echo $(date +%s.%N --date="$START_TIME_CONFIGURE_KERNEL_ENV seconds ago") | bc)
-    _log "user: $NB_USER, host: ${SERVER_HOSTNAME%%.*}, metric: configure_kernel_env.${ROOT_LCG_VIEW_NAME:-none}.${SPARK_CLUSTER_NAME:-none}.duration_sec, value: $CONFIGURE_KERNEL_ENV_TIME_SEC"
-  fi
+# If there, source users' .bashrc after the SWAN environment
+BASHRC_LOCATION=$HOME/.bashrc
+printf "if [[ -f $BASHRC_LOCATION ]];
+then
+  source $BASHRC_LOCATION
+fi\n" >> $SWAN_ENV_FILE
 
-  _log "Finished setting up CVMFS and user environment"
+if [ $? -ne 0 ]
+then
+  _log "Error setting the environment for kernels"
+  exit 1
 else
+  CONFIGURE_KERNEL_ENV_TIME_SEC=$(echo $(date +%s.%N --date="$START_TIME_CONFIGURE_KERNEL_ENV seconds ago") | bc)
+  _log "user: $NB_USER, host: ${SERVER_HOSTNAME%%.*}, metric: configure_kernel_env.${ROOT_LCG_VIEW_NAME:-none}.${SPARK_CLUSTER_NAME:-none}.duration_sec, value: $CONFIGURE_KERNEL_ENV_TIME_SEC"
+fi
+
+_log "Finished setting up CVMFS and user environment"
+
+if [ "$SOFTWARE_SOURCE" == "customenv" ]; then
+  # Kernels in custom envs don't receive the environment variables defined in userconfig.sh
+  # because the kernel.json written there gets replaced with the one from the custom environment.
+  # To ensure we use the writable kerberos ticket in kernels, we need to set it for the entire notebook.
   export KRB5CCNAME=$KRB5CCNAME_NB_TERM
 fi
 

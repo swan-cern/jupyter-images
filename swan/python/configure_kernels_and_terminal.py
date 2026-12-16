@@ -13,6 +13,8 @@ SWAN_ENV_FILE = os.environ["SWAN_ENV_FILE"]
 KERNEL_DIR = os.environ["KERNEL_DIR"]
 HOME = os.environ["HOME"]
 PYTHONEXECPATH = shutil.which(f"python3")
+SOFTWARE_SOURCE = os.environ["SOFTWARE_SOURCE"]
+CUSTOM_PYTHON_ENV = SOFTWARE_SOURCE == "customenv"
 
 
 def modify_python_argv(kernel_json):
@@ -42,6 +44,8 @@ def configure_terminal():
     """Writes bash profile with environment from software stack"""
     with open(SWAN_ENV_FILE, "w") as terminal_environment_file:
         for key, val in dict(os.environ).items():
+            if CUSTOM_PYTHON_ENV and key in {"PYTHONHOME", "PYTHONPATH", "PYSPARK_PYTHON"}: # Skip LCG Python configuration
+                continue
             if key == "SUDO_COMMAND":
                 continue
             if key == "TERM": # prevent TERM=unknown from being injected in the env
@@ -50,9 +54,11 @@ def configure_terminal():
                 val = re.sub("/usr/local/lib/swan/(extensions/)?:", "", val)
             terminal_environment_file.write(f'export {key}="{val}"\n')
 
+        if not CUSTOM_PYTHON_ENV:
+            terminal_environment_file.write(f'alias python="{PYTHONEXECPATH}"\n')
+
         terminal_environment_file.writelines(
             [
-                f'alias python="{PYTHONEXECPATH}"\n',
                 # Setting up colors
                 "alias ls='ls --color'\n",
                 "alias grep='grep --color'\n",

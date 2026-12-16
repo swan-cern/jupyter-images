@@ -50,7 +50,17 @@ then
     _log "Updated the user home to $HOME."
 fi
 
+set +e
 # Make sure the user has the SWAN_projects folder
-run_as_user mkdir -p $HOME/SWAN_projects
+# We also try to read the directory back to ensure we have access to $HOME: when using EOS with OAuth tokens,
+# the x permission bit is set on $HOME even if the token do not actually allow access, so the access check
+# above incorrectly pass.
+run_as_user mkdir -p $HOME/SWAN_projects && run_as_user 'ls "$HOME/SWAN_projects" &> /dev/null'
+if [ $? -ne 0 ]
+then
+    _log "Error accessing $HOME/SWAN_projects directory, $HOME not accessible by user $NB_USER."
+    exit 1
+fi
+set -e
 
 _log "Finished setting up user session storage"
